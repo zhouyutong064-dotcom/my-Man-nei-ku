@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coupang 男士内裤市场分析报告（交互图表版）</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --black:#111827;
+      --red:#b91c1c;
+      --blue:#2563eb;
+      --blue2:#60a5fa;
+      --green:#059669;
+      --yellow:#d97706;
+      --purple:#7c3aed;
+      --shadow:0 10px 28px rgba(15,23,42,.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+      background:linear-gradient(180deg,#f8fbff 0%, #f4f7fb 100%);
+      color:var(--text);
+      line-height:1.78;
+    }
+    .layout{
+      display:grid;
+      grid-template-columns:280px minmax(0,1fr);
+      min-height:100vh;
+    }
+    .sidebar{
+      position:sticky;
+      top:0;
+      align-self:start;
+      height:100vh;
+      padding:22px 18px;
+      border-right:1px solid var(--line);
+      background:rgba(255,255,255,.86);
+      backdrop-filter:blur(10px);
+      overflow:auto;
+    }
+    .brand{
+      font-size:22px;
+      font-weight:700;
+      color:var(--black);
+      margin-bottom:6px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:18px;
+    }
+    .nav{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .nav a{
+      text-decoration:none;
+      color:var(--text);
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px 12px;
+      font-size:14px;
+      transition:.2s ease;
+    }
+    .nav a:hover,.nav a.active{
+      border-color:#c7d2fe;
+      background:#eef4ff;
+      color:#1d4ed8;
+      transform:translateX(2px);
+    }
+    .content{
+      padding:28px 28px 48px;
+    }
+    .hero{
+      background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 100%);
+      color:#fff;
+      border-radius:22px;
+      padding:28px 28px 24px;
+      box-shadow:var(--shadow);
+      margin-bottom:22px;
+    }
+    .hero h1{
+      margin:0 0 8px 0;
+      font-size:32px;
+      line-height:1.25;
+    }
+    .hero p{
+      margin:6px 0;
+      color:rgba(255,255,255,.9);
+    }
+    .chips{
+      display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;
+    }
+    .chip{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:999px;
+      padding:7px 12px;
+      font-size:13px;
+    }
+    .grid-4,.grid-3,.grid-2{
+      display:grid;
+      gap:16px;
+      margin:16px 0 22px;
+    }
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .metric .label{
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:6px;
+    }
+    .metric .value{
+      font-size:30px;
+      font-weight:700;
+      color:var(--black);
+      line-height:1.2;
+    }
+    .metric .desc{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:6px;
+    }
+    h2.section-title{
+      margin:36px 0 12px;
+      font-size:24px;
+      padding-left:12px;
+      border-left:5px solid var(--black);
+    }
+    h3.sub-title{
+      margin:20px 0 10px;
+      font-size:18px;
+    }
+    .meta,.note,.summary{
+      border-radius:14px;
+      padding:16px 18px;
+      border:1px solid var(--line);
+      background:#fff;
+      box-shadow:var(--shadow);
+    }
+    .note{background:#fff8e8;border-color:#f1d59d}
+    .summary{background:#f8fafc}
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin:12px 0 16px;
+      font-size:14px;
+      background:#fff;
+      border-radius:14px;
+      overflow:hidden;
+    }
+    th,td{
+      border:1px solid #e5e7eb;
+      padding:10px 9px;
+      text-align:left;
+      vertical-align:top;
+    }
+    th{
+      background:#f8fafc;
+      color:#111827;
+    }
+    .small{font-size:13px;color:var(--muted)}
+    .highlight{color:var(--red);font-weight:700}
+    .pill{
+      display:inline-block;
+      background:#111827;
+      color:#fff;
+      border-radius:999px;
+      padding:4px 10px;
+      font-size:12px;
+      margin-right:8px;
+      margin-bottom:8px;
+    }
+    .donut-wrap{
+      display:flex; gap:20px; align-items:center; flex-wrap:wrap;
+    }
+    .donut{
+      width:180px; height:180px; border-radius:50%;
+      position:relative; flex:none;
+    }
+    .donut::after{
+      content:"";
+      position:absolute; inset:26px;
+      background:#fff; border-radius:50%;
+      box-shadow:inset 0 0 0 1px var(--line);
+    }
+    .donut-center{
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      flex-direction:column; z-index:2; font-weight:700; text-align:center;
+    }
+    .legend{display:grid; gap:10px; min-width:240px}
+    .legend-item{display:flex; align-items:center; gap:10px; font-size:14px}
+    .dot{width:12px;height:12px;border-radius:50%}
+    .bars{display:grid; gap:12px; margin:12px 0}
+    .bar-row{
+      display:grid; grid-template-columns:220px minmax(0,1fr) 80px; gap:12px; align-items:center;
+    }
+    .bar-track{
+      width:100%; height:18px; background:#eef2f7; border-radius:999px; overflow:hidden; position:relative;
+    }
+    .bar{
+      height:100%; border-radius:999px;
+      background:linear-gradient(90deg,var(--blue),var(--blue2));
+    }
+    .bar.dark{background:linear-gradient(90deg,#111827,#374151)}
+    .bar.green{background:linear-gradient(90deg,#047857,#34d399)}
+    .bar.orange{background:linear-gradient(90deg,#b45309,#f59e0b)}
+    .bar.purple{background:linear-gradient(90deg,#6d28d9,#a78bfa)}
+    .tab-group{margin-top:10px}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+    .tab-btn{
+      border:1px solid var(--line); background:#fff; color:#111827;
+      padding:9px 12px; border-radius:999px; cursor:pointer; font-size:13px;
+    }
+    .tab-btn.active{background:#111827;color:#fff;border-color:#111827}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+    details{
+      background:#fff; border:1px solid var(--line); border-radius:14px; padding:0 14px; margin:12px 0; box-shadow:var(--shadow);
+    }
+    summary{
+      cursor:pointer; list-style:none; padding:14px 4px; font-weight:700;
+    }
+    summary::-webkit-details-marker{display:none}
+    .two-col-note{
+      display:grid; grid-template-columns:1.2fr 1fr; gap:16px;
+    }
+    .badge{
+      display:inline-block; padding:3px 8px; border-radius:8px; font-size:12px; font-weight:700;
+      background:#eef4ff; color:#1d4ed8; margin-right:6px;
+    }
+    .floating-top{
+      position:fixed; right:20px; bottom:20px;
+      background:#111827; color:#fff; text-decoration:none;
+      border-radius:999px; padding:12px 14px; box-shadow:var(--shadow); font-size:13px;
+    }
+    @media (max-width: 1080px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+      .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid-3,.grid-2,.two-col-note{grid-template-columns:1fr}
+      .content{padding:18px}
+      .bar-row{grid-template-columns:150px minmax(0,1fr) 60px}
+    }
+    @media (max-width: 640px){
+      .grid-4{grid-template-columns:1fr}
+      .hero h1{font-size:26px}
+      .bar-row{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="layout" id="top">
+  <aside class="sidebar">
+    <div class="brand">交互图表版报告</div>
+    <div class="sub">Coupang 男士内裤市场分析｜保留原内容结构，增强可视化与交互</div>
+    <nav class="nav">
+      <a href="#overview">报告总览</a>
+      <a href="#market">一、市场整体分析</a>
+      <a href="#size">二、尺码体系与热销尺码</a>
+      <a href="#competitor">三、热销竞品深度分析</a>
+      <a href="#pain">四、消费者痛点挖掘</a>
+      <a href="#bundle">五、套装组合策略</a>
+      <a href="#package">六、包装 VS 性价比</a>
+      <a href="#opportunity">七、市场机会与建议</a>
+      <a href="#conclusion">八、最终结论</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <section class="hero">
+      <h1>Coupang 男士内裤市场分析报告<br/>
+    </section>
+      <div class="grid-4">
+        <div class="card metric">
+          <div class="label">观察样本</div>
+          <div class="value">60</div>
+          <div class="desc">来自三类 Top20 可见竞争商品行样本</div>
+        </div>
+        <div class="card metric">
+          <div class="label">核心主流款</div>
+          <div class="value">贴身四角</div>
+          <div class="desc">样本占比 63.3%</div>
+        </div>
+        <div class="card metric">
+          <div class="label">最佳切入价带</div>
+          <div class="value">₩24,900–₩32,900</div>
+          <div class="desc">中段功能型价格机会带</div>
+        </div>
+        <div class="card metric">
+          <div class="label">主销尺码</div>
+          <div class="value">100 / 105</div>
+          <div class="desc">需深库存，避免断码</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="market">
+      <h2 class="section-title">一、Coupang 男士内裤市场整体分析</h2>
+
+      <h3 class="sub-title">1）市场需求与关键词结构</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="sub-title" style="margin-top:0;">关键词热度对比图</h3>
+          <div class="bars">
+            <div class="bar-row"><div>남성 팬티</div><div class="bar-track"><div class="bar dark" style="width:100%"></div></div><div>52.18万</div></div>
+            <div class="bar-row"><div>팬티</div><div class="bar-track"><div class="bar" style="width:100%"></div></div><div>52.25万</div></div>
+            <div class="bar-row"><div>남자 팬티</div><div class="bar-track"><div class="bar green" style="width:63%"></div></div><div>32.89万</div></div>
+            <div class="bar-row"><div>남성 드로즈 팬티</div><div class="bar-track"><div class="bar orange" style="width:23.5%"></div></div><div>12.27万</div></div>
+          </div>
+          <p class="small">图示说明：泛词流量远大于细分类词，说明市场先由“男士内裤”大词引流，再向 드로즈 等细分款转化。</p>
+        </div>
+        <div class="card">
+          <h3 class="sub-title" style="margin-top:0;">关键词明细表</h3>
+          <table>
+            <tr><th>关键词</th><th>中文含义</th><th>搜索量</th><th>平均价格</th></tr>
+            <tr><td>남성 팬티</td><td>男士内裤</td><td>52.18万</td><td>₩25,376</td></tr>
+            <tr><td>남자 팬티</td><td>男士内裤</td><td>32.89万</td><td>₩25,372</td></tr>
+            <tr><td>남성 드로즈 팬티</td><td>男士平角/贴身四角内裤</td><td>12.27万</td><td>₩25,928</td></tr>
+            <tr><td>팬티</td><td>内裤</td><td>52.25万</td><td>₩22,713</td></tr>
+          </table>
+        </div>
+      </div>
+      <p><strong>结论：</strong>韩国 Coupang 男士内裤大盘流量先由泛词承接，再向 <strong>드로즈（贴身四角/平角）</strong>细分类目转化；品牌词均价明显更高，说明同时存在稳定的品牌型高价带需求。</p>
+
+      <h3 class="sub-title">2）市场款式全景分析</h3>
+      <div class="card">
+        <div class="donut-wrap">
+          <div class="donut" style="background:conic-gradient(#111827 0 63.3%, #60a5fa 63.3% 100%);">
+            <div class="donut-center">
+              <div style="font-size:24px;">60</div>
+              <div class="small">观察样本</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot" style="background:#111827"></span>贴身四角 / 드로즈 / 平角裤：38（63.3%）</div>
+            <div class="legend-item"><span class="dot" style="background:#60a5fa"></span>宽松四角 / 트렁크 / 宽松平角：22（36.7%）</div>
+          </div>
+        </div>
+        <table>
+          <tr>
+            <th>款式类别</th><th>观察样本数</th><th>占比</th><th>热销度</th><th>主流设计元素</th>
+          </tr>
+          <tr><td>贴身四角 / 드로즈 / 平角裤</td><td>38</td><td>63.3%</td><td><strong>主流核心款</strong></td><td>纯色、黑/灰/藏蓝、多条装、外露腰带、弹力/速干/功能性卖点明显</td></tr>
+          <tr><td>宽松四角 / 트렁크 / 宽松平角</td><td>22</td><td>36.7%</td><td><strong>稳定需求型</strong></td><td>纯棉、格纹/深色、4件装/5件装、偏舒适导向</td></tr>
+          <tr><td>三角裤</td><td>0</td><td>未在当前样本显著出现</td><td>低</td><td>不是当前上传样本的主流形态</td></tr>
+          <tr><td>U 凸囊袋款</td><td>未形成单独赛道</td><td>—</td><td>弱</td><td>参考商品有“3D 立体”表达，但不是截图 Top20 主导卖点</td></tr>
+          <tr><td>无痕 / 심리스</td><td>少量</td><td>—</td><td>增长机会型</td><td>在参考六中出现“쿨링 심리스”，说明存在需求，但尚未成为截图 Top20 绝对主流</td></tr>
+        </table>
+      </div>
+
+      <h3 class="sub-title">3）材质款式与主流设计元素</h3>
+      <div class="tab-group card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="mat-1">材质</button>
+          <button class="tab-btn" data-tab="mat-2">颜色</button>
+          <button class="tab-btn" data-tab="mat-3">腰带与裤脚</button>
+        </div>
+        <div id="mat-1" class="tab-panel active">
+          <table>
+            <tr><th>材质</th><th>主流表现</th><th>判断</th></tr>
+            <tr><td>Modal</td><td>柔软、贴身、舒适、弹力</td><td>功能型贴身四角核心材质之一</td></tr>
+            <tr><td>聚酯 + 氨纶</td><td>速干、透气、功能性、运动导向</td><td>夏季/通勤/运动属性明显</td></tr>
+            <tr><td>棉氨 / 纯棉</td><td>舒适、宽松、耐穿、传统需求稳定</td><td>宽松平角赛道绝对主流</td></tr>
+          </table>
+        </div>
+        <div id="mat-2" class="tab-panel">
+          <table>
+            <tr><th>维度</th><th>主流表现</th><th>判断</th></tr>
+            <tr><td>颜色</td><td>黑、灰、藏蓝为核心；少量酒红、深绿、紫色混搭</td><td>韩国市场更偏基础耐穿深色系</td></tr>
+            <tr><td>花型</td><td>纯色为主；宽松平角中出现格纹/条纹</td><td>纯色更适合大盘；印花并非主流</td></tr>
+          </table>
+        </div>
+        <div id="mat-3" class="tab-panel">
+          <table>
+            <tr><th>维度</th><th>主流表现</th><th>判断</th></tr>
+            <tr><td>腰带设计</td><td>外露 Logo 腰带、加宽弹力腰带、高回弹腰带</td><td>腰带舒适性是成交核心点之一</td></tr>
+            <tr><td>裤脚版型</td><td>贴身短腿型、防卷边；宽松平角直筒腿口</td><td>贴身款更强调防上滑、防卷边、防卡裆</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <h3 class="sub-title">4）爆款共性卖点提炼</h3>
+      <div class="grid-3">
+        <div class="card"><strong>透气 / 速干</strong><p>퀵드라이、통기성、에어 메쉬、기능성</p></div>
+        <div class="card"><strong>柔软舒适</strong><p>모달、순면、소프트핏、부드러운</p></div>
+        <div class="card"><strong>弹力贴身</strong><p>고탄력、스판、면스판</p></div>
+        <div class="card"><strong>抗菌 / 升级功能</strong><p>항균、쿨링、심리스</p></div>
+        <div class="card"><strong>大码覆盖</strong><p>95/100/105/110 高频，部分覆盖至 115/120/125/130</p></div>
+        <div class="card"><strong>多条装高性价比</strong><p>4 件、5 件、10 件装高度集中</p></div>
+      </div>
+
+      <h3 class="sub-title">5）价格带分布分析</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="sub-title" style="margin-top:0;">价格带样本占比</h3>
+          <div class="bars">
+            <div class="bar-row"><div>低价带 &lt; ₩20,000</div><div class="bar-track"><div class="bar orange" style="width:23.3%"></div></div><div>23.3%</div></div>
+            <div class="bar-row"><div>中价带 ₩20,000–₩39,900</div><div class="bar-track"><div class="bar dark" style="width:68.3%"></div></div><div>68.3%</div></div>
+            <div class="bar-row"><div>高价带 ≥ ₩40,000</div><div class="bar-track"><div class="bar purple" style="width:8.3%"></div></div><div>8.3%</div></div>
+          </div>
+          <p><strong>价格空白机会带：</strong><span class="highlight">₩24,900–₩32,900</span></p>
+        </div>
+        <div class="card">
+          <table>
+            <tr><th>价格带</th><th>定义</th><th>样本数</th><th>占比</th><th>主流赛道</th><th>判断</th></tr>
+            <tr><td>低价带</td><td>&lt; ₩20,000</td><td>14</td><td>23.3%</td><td>10件装快干基础款、部分宽松纯棉基础款</td><td>走量强，但利润薄、同质化高</td></tr>
+            <tr><td>中价带</td><td>₩20,000–₩39,900</td><td>41</td><td>68.3%</td><td>4件/5件/10件装主流成交区间</td><td><strong>最适合切入</strong></td></tr>
+            <tr><td>高价带</td><td>≥ ₩40,000</td><td>5</td><td>8.3%</td><td>品牌款、礼盒/联名/高功能溢价款</td><td>适合品牌背书，不适合白牌正面硬打</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="size">
+      <h2 class="section-title">二、韩国男士内裤尺码体系与热销尺码</h2>
+
+      <h3 class="sub-title">1）Coupang 平台主流尺码表达方式</h3>
+      <div class="card">
+        <p>从截图与参考商品页可见，Coupang 男士内裤主流并不是纯字母 S/M/L/XL/XXL，而是更常见的 <strong>韩码 95 / 100 / 105 / 110</strong>，部分扩展到 115、120、125、130；部分品牌同时显示字母码与腰围英寸，如 <strong>M（30–33 inch）/ L（34–36 inch）</strong>。</p>
+        <p><strong>运营结论：</strong>韩国男士内裤上架时必须同时处理 <strong>韩码、字母码、英寸码</strong> 三套表达，否则用户容易因对照不清造成流失。</p>
+      </div>
+
+      <h3 class="sub-title">2）Coupang 男士内裤标准尺码对照表（运营估算版）</h3>
+      <div class="card">
+        <p class="small">说明：下表依据韩国常见 95/100/105/110 内衣编码与主流品牌腰围英寸段做运营型换算，用于备货与详情页表达；体重、身高、臀围为运营估算区间，不替代具体产品实测。</p>
+        <table>
+          <tr><th>国际码</th><th>韩国主流码</th><th>腰围（英寸）</th><th>腰围（cm）</th><th>臀围（cm，运营估算）</th><th>适用体重（kg，运营估算）</th><th>适用身高（cm，运营估算）</th></tr>
+          <tr><td>S</td><td>90</td><td>28–30</td><td>71–76</td><td>86–91</td><td>50–60</td><td>165–172</td></tr>
+          <tr><td>M</td><td>95</td><td>30–33</td><td>76–84</td><td>91–96</td><td>58–68</td><td>168–176</td></tr>
+          <tr><td>L</td><td>100</td><td>34–36</td><td>86–91</td><td>96–101</td><td>68–78</td><td>170–180</td></tr>
+          <tr><td>XL</td><td>105</td><td>37–39</td><td>94–99</td><td>101–106</td><td>78–88</td><td>173–183</td></tr>
+          <tr><td>XXL</td><td>110</td><td>40–42</td><td>102–107</td><td>106–111</td><td>88–100</td><td>175–186</td></tr>
+          <tr><td>XXXL</td><td>115/120</td><td>43–46</td><td>109–117</td><td>111–118</td><td>100–115</td><td>178–190</td></tr>
+        </table>
+      </div>
+
+      <h3 class="sub-title">3）TOP3 热销尺码与尺码销量分布规律</h3>
+      <div class="grid-2">
+        <div class="card">
+          <div class="bars">
+            <div class="bar-row"><div>100</div><div class="bar-track"><div class="bar dark" style="width:100%"></div></div><div>TOP1</div></div>
+            <div class="bar-row"><div>105</div><div class="bar-track"><div class="bar" style="width:92%"></div></div><div>TOP2</div></div>
+            <div class="bar-row"><div>110</div><div class="bar-track"><div class="bar green" style="width:58%"></div></div><div>TOP3并列</div></div>
+            <div class="bar-row"><div>95</div><div class="bar-track"><div class="bar orange" style="width:55%"></div></div><div>TOP3并列</div></div>
+            <div class="bar-row"><div>115+</div><div class="bar-track"><div class="bar purple" style="width:20%"></div></div><div>长尾</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <p><span class="pill">TOP1 100</span><span class="pill">TOP2 105</span><span class="pill">TOP3 110 / 95</span></p>
+          <table>
+            <tr><th>尺码</th><th>需求判断</th><th>备货优先级</th></tr>
+            <tr><td>100</td><td><strong>第一主销码</strong></td><td>最高</td></tr>
+            <tr><td>105</td><td><strong>第二主销码</strong></td><td>最高</td></tr>
+            <tr><td>110</td><td>稳定有量，偏大体型需求明确</td><td>高</td></tr>
+            <tr><td>95</td><td>年轻/偏瘦体型有需求，但弱于 100/105</td><td>中高</td></tr>
+            <tr><td>115 及以上</td><td>补充利润带，不是大众主销</td><td>低到中</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <details open>
+        <summary>4）韩国男性体型特征对尺码选择的影响</summary>
+        <p>从平台卖家普遍围绕 95/100/105/110 配置核心尺码可推断，韩国男士内裤市场的主流消费体型集中在 <strong>中等至微偏壮</strong> 区间。运营上不建议将库存平均分配到所有尺码，而应保证 <strong>100 / 105</strong> 持续不断码。</p>
+        <p><strong>风险尺码：</strong>100、105 最易断码；115+ 最易慢销。</p>
+      </details>
+    </section>
+
+    <section id="competitor">
+      <h2 class="section-title">三、热销竞品深度分析（基于产品链接）</h2>
+
+      <h3 class="sub-title">1）竞品核心信息拆解</h3>
+      <div class="card">
+        <table>
+          <tr><th>参考商品</th><th>款式/套数</th><th>材质/卖点</th><th>可见尺码</th><th>价格</th><th>评价量</th><th>近30天购买</th><th>判断</th></tr>
+          <tr><td>Millow</td><td>贴身四角 / 6件</td><td>Modal、抗菌、高弹、3D立体</td><td>示例页 105(XL)</td><td>₩51,800</td><td>546</td><td>100+</td><td>功能溢价型中高客单</td></tr>
+          <tr><td>Intarsia 8009</td><td>贴身四角 / 10件</td><td>聚酯+氨纶、多色混搭</td><td>95–130</td><td>₩17,990</td><td>15,799</td><td>2,000+</td><td>超强性价比爆量款</td></tr>
+          <tr><td>록신</td><td>贴身四角 / 10件</td><td>外层聚酯、内层人棉，基础色</td><td>95/100/105/110</td><td>页面可见 10件装</td><td>989</td><td>—</td><td>中低价基础功能款</td></tr>
+          <tr><td>PSG Signature</td><td>贴身四角 / 10件 + 收纳袋</td><td>功能性、礼品化附加件</td><td>95/100/105/110</td><td>₩39,800</td><td>13,909</td><td>4,000+</td><td>高转化主流标杆</td></tr>
+          <tr><td>BaseAlpha</td><td>贴身四角 / 10件</td><td>速干、聚酯+氨纶</td><td>示例页 105(L)</td><td>₩19,990</td><td>17,235</td><td>400+</td><td>低价大盘稳定款</td></tr>
+          <tr><td>PSG Cooling Seamless</td><td>贴身四角 / 10件 + 鞋袋</td><td>凉感、无痕、礼品化</td><td>示例页 105(L)</td><td>₩49,800</td><td>275</td><td>100+</td><td>高客单测试型新品</td></tr>
+        </table>
+      </div>
+
+      <h3 class="sub-title">2）套装组合模式分析</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="sub-title" style="margin-top:0;">单条均价对比图</h3>
+          <div class="bars">
+            <div class="bar-row"><div>3件装</div><div class="bar-track"><div class="bar purple" style="width:100%"></div></div><div>₩12k–14.1k</div></div>
+            <div class="bar-row"><div>4件装</div><div class="bar-track"><div class="bar orange" style="width:53%"></div></div><div>₩5.2k–7.5k</div></div>
+            <div class="bar-row"><div>5件装</div><div class="bar-track"><div class="bar green" style="width:70%"></div></div><div>₩4.2k–9.9k</div></div>
+            <div class="bar-row"><div>10件装</div><div class="bar-track"><div class="bar dark" style="width:28%"></div></div><div>₩1.8k–4.0k</div></div>
+          </div>
+          <p class="small">可见：10件装最利于冲量，5件装最利于平衡转化与利润，3件装更偏品牌/礼赠高单件溢价。</p>
+        </div>
+        <div class="card">
+          <table>
+            <tr><th>组合模式</th><th>市场可见度</th><th>典型价格</th><th>单条均价</th><th>分析结论</th></tr>
+            <tr><td>1条装</td><td>极少</td><td>不构成当前样本主流</td><td>—</td><td>不适合当前 Coupang 男士内裤主流打法</td></tr>
+            <tr><td>2条装</td><td>低</td><td>不构成当前样本主流</td><td>—</td><td>市场可见度低</td></tr>
+            <tr><td>3条装</td><td>品牌型存在</td><td>₩36,000–₩42,400</td><td>₩12,000–₩14,100</td><td>适合品牌/礼赠/高单件溢价</td></tr>
+            <tr><td>4条装</td><td>稳定</td><td>₩20,900–₩29,900</td><td>₩5,225–₩7,475</td><td>适合白牌功能型入门</td></tr>
+            <tr><td>5条装</td><td>高</td><td>₩20,900–₩49,500</td><td>₩4,180–₩9,900</td><td>宽松纯棉与运动功能双主流</td></tr>
+            <tr><td>10条装</td><td><strong>最高</strong></td><td>₩17,990–₩39,800</td><td>₩1,799–₩3,980</td><td>爆量、引流、冲评价最快</td></tr>
+          </table>
+        </div>
+      </div>
+      <p><strong>结论：</strong>韩国 Coupang 男士内裤热销组合不是单条装，而是 <strong>4件 / 5件 / 10件套</strong>，其中 10 件装最利于冲量，5 件装最适合平衡利润与转化。</p>
+    </section>
+
+    <section id="pain">
+      <h2 class="section-title">四、韩国消费者痛点深度挖掘（推导版）</h2>
+      <div class="note">
+        <strong>说明：</strong>由于当前商品页评论与 QA 问答内容无法完整、稳定抓取，本部分不是基于逐条差评统计，而是根据热销商品的高频功能词、材质结构、尺码布局、套装逻辑所做的逆向推导。
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="sub-title" style="margin-top:0;">TOP5 痛点优先级图</h3>
+          <div class="bars">
+            <div class="bar-row"><div>尺码不准</div><div class="bar-track"><div class="bar dark" style="width:100%"></div></div><div>TOP1</div></div>
+            <div class="bar-row"><div>100/105 断码</div><div class="bar-track"><div class="bar" style="width:92%"></div></div><div>TOP2</div></div>
+            <div class="bar-row"><div>闷热不透气</div><div class="bar-track"><div class="bar orange" style="width:86%"></div></div><div>TOP3</div></div>
+            <div class="bar-row"><div>卷边 / 卡裆 / 上滑</div><div class="bar-track"><div class="bar green" style="width:80%"></div></div><div>TOP4</div></div>
+            <div class="bar-row"><div>洗后变形 / 腰带疲劳</div><div class="bar-track"><div class="bar purple" style="width:72%"></div></div><div>TOP5</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <table>
+            <tr><th>维度</th><th>高频痛点（推导）</th><th>推导依据</th><th>产品优化方向</th></tr>
+            <tr><td>尺码痛点</td><td>尺码偏小 / 偏紧；100/105 易断码；大码难买</td><td>几乎所有热销款都重复铺 95/100/105/110，说明尺码匹配是转化核心</td><td>尺码表同时写韩码 + 英寸 + 体重建议；100/105 做深库存</td></tr>
+            <tr><td>材质痛点</td><td>不透气、闷汗、弹力不足、洗后变形</td><td>“速干/透气/部分网眼/功能性/凉感”被高频反复强调</td><td>主推速干、棉氨或 Modal，不做低弹低透气面料</td></tr>
+            <tr><td>版型痛点</td><td>卡裆、卷边、上滑、腰带勒肉</td><td>标题频繁出现 3D 立体、高弹、舒适、防卷边导向</td><td>加深前裆、裤脚防卷、裆部立体裁剪、柔软腰带</td></tr>
+            <tr><td>品质痛点</td><td>起球、线头、洗后缩水、腰带疲劳</td><td>多件套购买频次高，耐洗性对复购和差评影响大</td><td>增加回弹测试、水洗测试与工艺展示</td></tr>
+            <tr><td>其他痛点</td><td>包装简陋、功能宣传不清、色差/异味风险</td><td>中高价款常配收纳袋/附加件，说明基础包装过弱会影响感知</td><td>低价款做极简实用包装；升级款补足质感包装</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="bundle">
+      <h2 class="section-title">五、可售卖套装组合策略</h2>
+
+      <h3 class="sub-title">1）最优套装组合方案</h3>
+      <div class="tab-group card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="bundle-a">A 走量基础款</button>
+          <button class="tab-btn" data-tab="bundle-b">B 功能升级款</button>
+          <button class="tab-btn" data-tab="bundle-c">C 大码专属款</button>
+        </div>
+        <div id="bundle-a" class="tab-panel active">
+          <table>
+            <tr><th>组合条数</th><th>颜色搭配</th><th>尺码搭配</th><th>建议售价</th><th>差异化卖点</th></tr>
+            <tr><td>10 条装</td><td>黑4 + 灰2 + 藏蓝2 + 深绿1 + 酒红1</td><td>95 / 100 / 105 / 110</td><td>₩24,900–₩29,900</td><td>速干弹力、高性价比、四季通用</td></tr>
+          </table>
+        </div>
+        <div id="bundle-b" class="tab-panel">
+          <table>
+            <tr><th>组合条数</th><th>颜色搭配</th><th>尺码搭配</th><th>建议售价</th><th>差异化卖点</th></tr>
+            <tr><td>5 条装</td><td>黑2 + 深灰1 + 藏蓝1 + 卡其1</td><td>100 / 105 / 110</td><td>₩29,900–₩34,900</td><td>抗菌 + 透气 + 防卷边 + 升级腰带</td></tr>
+          </table>
+        </div>
+        <div id="bundle-c" class="tab-panel">
+          <table>
+            <tr><th>组合条数</th><th>颜色搭配</th><th>尺码搭配</th><th>建议售价</th><th>差异化卖点</th></tr>
+            <tr><td>4 条装</td><td>深色系为主</td><td>105 / 110 / 115 / 120</td><td>₩26,900–₩32,900</td><td>大腿防磨、裆部加深、无勒痕腰带</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <h3 class="sub-title">2）套装定价公式与利润空间建议</h3>
+      <div class="grid-2">
+        <div class="card">
+          <p><strong>定价公式：</strong></p>
+          <p style="font-size:18px; font-weight:700;">售价 =（单条到岸成本 × 条数 + 包装成本 + 平台履约成本）÷（1 - 目标毛利率）</p>
+          <p>建议目标：</p>
+          <p><span class="badge">走量基础款 28%–35%</span><span class="badge">功能升级款 35%–45%</span><span class="badge">细分功能款 40%+</span></p>
+        </div>
+        <div class="card">
+          <table>
+            <tr><th>产品类型</th><th>建议毛利率</th><th>建议定价逻辑</th></tr>
+            <tr><td>走量基础款</td><td>28%–35%</td><td>价格必须卡在中段性价比带，优先冲量和评价沉淀</td></tr>
+            <tr><td>功能升级款</td><td>35%–45%</td><td>绑定抗菌、透气、防卷边、升级腰带等明确功能</td></tr>
+            <tr><td>细分功能款 / 无痕凉感款</td><td>40%+</td><td>可测试更高客单，但必须给足卖点与视觉证据</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <h3 class="sub-title">3）尺码备货组合建议</h3>
+      <div class="grid-2">
+        <div class="card">
+          <div class="bars">
+            <div class="bar-row"><div>100</div><div class="bar-track"><div class="bar dark" style="width:35%"></div></div><div>35%</div></div>
+            <div class="bar-row"><div>105</div><div class="bar-track"><div class="bar" style="width:30%"></div></div><div>30%</div></div>
+            <div class="bar-row"><div>95</div><div class="bar-track"><div class="bar orange" style="width:15%"></div></div><div>15%</div></div>
+            <div class="bar-row"><div>110</div><div class="bar-track"><div class="bar green" style="width:15%"></div></div><div>15%</div></div>
+            <div class="bar-row"><div>115/120+</div><div class="bar-track"><div class="bar purple" style="width:5%"></div></div><div>5%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <table>
+            <tr><th>尺码</th><th>建议备货比</th><th>策略</th></tr>
+            <tr><td>100</td><td>35%</td><td><strong>必备深库存</strong></td></tr>
+            <tr><td>105</td><td>30%</td><td><strong>必备深库存</strong></td></tr>
+            <tr><td>95</td><td>15%</td><td>标准配比</td></tr>
+            <tr><td>110</td><td>15%</td><td>标准配比，防断码</td></tr>
+            <tr><td>115/120+</td><td>5%</td><td>少量多款，做长尾利润</td></tr>
+          </table>
+          <p><strong>推荐总公式：</strong><span class="highlight">100 : 105 : 95 : 110 : 115+ = 7 : 6 : 3 : 3 : 1</span></p>
+          <p><strong>若只卖四码：</strong>建议 <strong>100 : 105 : 95 : 110 = 4 : 4 : 2 : 2</strong>。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="package">
+      <h2 class="section-title">六、韩国消费者偏好：包装 VS 性价比</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="donut-wrap">
+            <div class="donut" style="background:conic-gradient(#111827 0 72%, #93c5fd 72% 100%);">
+              <div class="donut-center">
+                <div style="font-size:18px;">主流偏好</div>
+                <div style="font-size:24px;">性价比</div>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item"><span class="dot" style="background:#111827"></span>性价比：主决策因素</div>
+              <div class="legend-item"><span class="dot" style="background:#93c5fd"></span>包装：加分项，不是首要决策因素</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <p><strong>核心判断：</strong>韩国 Coupang 男士内裤主流消费者明显更重视 <strong>性价比</strong>，包装是加分项，而不是首要决策因素。</p>
+          <ol>
+            <li><strong>跑量款以 10 件装、5 件装为主。</strong> 消费者优先考虑“件数 × 单价”。</li>
+            <li><strong>关键词均价集中在中低至中价区间。</strong> 大盘并不是礼盒消费逻辑。</li>
+            <li><strong>包装溢价只在中高价功能套装中成立。</strong> 必须绑定功能、品牌或礼赠属性。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="two-col-note">
+        <div class="card">
+          <h3 class="sub-title" style="margin-top:0;">不同消费群体偏好差异</h3>
+          <table>
+            <tr><th>消费群体</th><th>偏好重点</th><th>建议策略</th></tr>
+            <tr><td>年轻群体</td><td>功能感、凉感、品牌感、黑色系简洁包装</td><td>可做简约高级袋装/抽绳袋</td></tr>
+            <tr><td>中年群体</td><td>纯棉、舒适、宽松、尺码稳定、件数划算</td><td>包装朴素即可，重点放在尺码和材质说明</td></tr>
+            <tr><td>低价市场</td><td>价格敏感，包装投入回报低</td><td>极简实用包装</td></tr>
+            <tr><td>中高价市场</td><td>接受适度包装溢价，但必须绑定功能/品牌/礼赠属性</td><td>可做质感纸盒 + 收纳袋</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3 class="sub-title" style="margin-top:0;">包装优化建议</h3>
+          <ul>
+            <li><strong>极简实用型：</strong>适用于 10 件装走量款，控制包装成本，提高价格竞争力。</li>
+            <li><strong>精致质感型：</strong>适用于 5 件功能升级款，可加收纳袋、纸盒，提升礼赠属性。</li>
+            <li><strong>成本控制原则：</strong>低价款不建议堆重包装，中高价款才值得做适度包装升级。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="opportunity">
+      <h2 class="section-title">七、市场机会与选品建议</h2>
+
+      <h3 class="sub-title">1）市场空白点</h3>
+      <div class="grid-2">
+        <div class="card">
+          <ol>
+            <li><strong>₩24,900–₩32,900 中段功能型 10 件装。</strong> 当前市场两端明显，中间卡位空间存在。</li>
+            <li><strong>大码功能型贴身四角。</strong> 市场有大码，但多数偏向宽松纯棉；“大码 + 功能面料 + 防卷边”仍可做差异化。</li>
+            <li><strong>无痕凉感细分赛道。</strong> 已有出现，但尚未主导，是可测试的升级方向。</li>
+            <li><strong>尺码可视化表达。</strong> 若能把韩码 + 英寸 + 体重 + 身高建议讲清楚，转化率会更高。</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3 class="sub-title" style="margin-top:0;">机会方向一览</h3>
+          <p><span class="badge">中段功能价带</span><span class="badge">大码功能型</span><span class="badge">无痕凉感</span><span class="badge">尺码表达优化</span></p>
+          <p class="small">这些机会点共同特征是：不直接卷最低价，而是在“更好卖点 + 更清晰表达 + 更稳库存结构”上做胜出。</p>
+        </div>
+      </div>
+
+      <h3 class="sub-title">2）3 条可立即执行的选品 / 运营建议</h3>
+      <div class="grid-3">
+        <div class="card"><strong>建议 1</strong><p>先上 10 件装走量款，再补 5 件功能升级款。用 10 件装快速冲评价和关键词权重，再用 5 件装提升利润结构。</p></div>
+        <div class="card"><strong>建议 2</strong><p>详情页第一屏必须讲清：材质、透气、尺码。韩国男士内裤成交核心不是花哨，而是舒适、透气、尺码准。</p></div>
+        <div class="card"><strong>建议 3</strong><p>建立 100 与 105 的动态补货机制。主销码一旦断码，会直接影响广告效率和自然转化。</p></div>
+      </div>
+
+      <h3 class="sub-title">3）市场竞争度、进入机会、风险点</h3>
+      <div class="card">
+        <table>
+          <tr><th>维度</th><th>判断</th></tr>
+          <tr><td>竞争度</td><td><strong>高</strong>。品牌、白牌、低价、多件装都在同场竞争。</td></tr>
+          <tr><td>进入机会</td><td><strong>有机会</strong>。但不能做纯同款低价，必须卡“中价功能带”或“大码/无痕/凉感”细分点。</td></tr>
+          <tr><td>风险点</td><td>同质化严重、尺码不准、100/105 断码、低价内卷、详情页表达不清。</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="conclusion">
+      <h2 class="section-title">八、最终结论</h2>
+      <div class="summary">
+        <p><strong>一句话结论：</strong>韩国 Coupang 男士内裤市场当前最值得做的，不是再复制一个极低价基础款，而是做 <strong>“中价位、功能型、多件装、尺码清晰、100/105 深库存”</strong> 的贴身四角内裤。</p>
+        <p><strong>最优落地路径：</strong><strong>10 件装基础走量款（₩24,900–₩29,900） + 5 件装功能升级款（₩29,900–₩34,900） + 少量大码功能差异款</strong>。这样既能承接韩国消费者对性价比的核心需求，也能避开纯低价红海。</p>
+  
+      </div>
+    </section>
+  </main>
+</div>
+
+<a class="floating-top" href="#top">返回顶部</a>
+
+<script>
+  // 标签切换
+  document.querySelectorAll('.tabs').forEach(group => {
+    const buttons = group.querySelectorAll('.tab-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const wrap = group.parentElement;
+        const target = btn.getAttribute('data-tab');
+        wrap.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        wrap.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        const panel = wrap.querySelector('#' + target);
+        if(panel) panel.classList.add('active');
+      });
+    });
+  });
+
+  // 导航激活
+  const navLinks = document.querySelectorAll('.nav a');
+  const sections = [...document.querySelectorAll('main section[id]')];
+  const onScroll = () => {
+    let current = '';
+    sections.forEach(sec => {
+      const top = sec.getBoundingClientRect().top;
+      if(top <= 140) current = sec.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  };
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+</script>
+</body>
+</html>
